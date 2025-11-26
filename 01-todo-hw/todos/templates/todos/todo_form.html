@@ -1,0 +1,103 @@
+{% extends 'todos/base.html' %}
+
+{% block title %}{{ title }} - TODO App{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white">
+                <h3 class="mb-0">
+                    <i class="bi bi-{% if todo %}pencil{% else %}plus-circle{% endif %}"></i> 
+                    {{ title }}
+                </h3>
+            </div>
+            <div class="card-body">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    
+                    {% if form.non_field_errors %}
+                    <div class="alert alert-danger">
+                        {{ form.non_field_errors }}
+                    </div>
+                    {% endif %}
+                    
+                    <!-- Description Field -->
+                    <div class="mb-3">
+                        <label for="{{ form.description.id_for_label }}" class="form-label">
+                            {{ form.description.label }}
+                            <span class="text-danger">*</span>
+                        </label>
+                        {{ form.description }}
+                        {% if form.description.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.description.errors }}
+                            </div>
+                        {% endif %}
+                        {% if form.description.help_text %}
+                            <div class="form-text">{{ form.description.help_text }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Due Date Field -->
+                    <div class="mb-3">
+                        <label for="{{ form.due_date.id_for_label }}" class="form-label">
+                            {{ form.due_date.label }}
+                        </label>
+                        {{ form.due_date }}
+                        {% if form.due_date.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.due_date.errors }}
+                            </div>
+                        {% endif %}
+                        {% if form.due_date.help_text %}
+                            <div class="form-text">{{ form.due_date.help_text }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Is Done Field -->
+                    <div class="mb-3 form-check">
+                        {{ form.is_done }}
+                        <label for="{{ form.is_done.id_for_label }}" class="form-check-label">
+                            {{ form.is_done.label }}
+                        </label>
+                        {% if form.is_done.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.is_done.errors }}
+                            </div>
+                        {% endif %}
+                        {% if form.is_done.help_text %}
+                            <div class="form-text">{{ form.is_done.help_text }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Buttons -->
+                    <div class="d-flex justify-content-between mt-4">
+                        <a href="{% url 'todo_list' %}" class="btn btn-secondary">
+                            <i class="bi bi-arrow-left"></i> Cancel
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-{% if todo %}check-circle{% else %}plus-circle{% endif %}"></i> 
+                            {{ button_text }}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        {% if todo %}
+        <div class="card shadow mt-3">
+            <div class="card-body">
+                <h5 class="card-title">Additional Information</h5>
+                <p class="mb-1"><strong>Created:</strong> {{ todo.created_at|date:"M d, Y g:i A" }}</p>
+                <p class="mb-0"><strong>Last Updated:</strong> {{ todo.updated_at|date:"M d, Y g:i A" }}</p>
+                {% if todo.completed_date %}
+                <p class="mb-0"><strong>Completed:</strong> {{ todo.completed_date|date:"M d, Y" }}</p>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+

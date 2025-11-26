@@ -1,0 +1,127 @@
+{% extends 'todos/base.html' %}
+
+{% block title %}TODO Detail - TODO App{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2><i class="bi bi-card-text"></i> TODO Details</h2>
+            <a href="{% url 'todo_list' %}" class="btn btn-secondary">
+                <i class="bi bi-arrow-left"></i> Back to List
+            </a>
+        </div>
+        
+        <div class="card shadow">
+            <div class="card-header {% if todo.is_done %}bg-success{% elif is_overdue %}bg-danger{% else %}bg-primary{% endif %} text-white">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0">
+                        {% if todo.is_done %}
+                            <i class="bi bi-check-circle-fill"></i> Completed
+                        {% elif is_overdue %}
+                            <i class="bi bi-exclamation-triangle-fill"></i> Overdue
+                        {% else %}
+                            <i class="bi bi-hourglass-split"></i> Pending
+                        {% endif %}
+                    </h4>
+                    <span class="badge bg-light text-dark">ID: {{ todo.pk }}</span>
+                </div>
+            </div>
+            <div class="card-body">
+                <h5 class="card-title mb-3">Description</h5>
+                <p class="card-text" style="white-space: pre-wrap;">{{ todo.description }}</p>
+                
+                <hr>
+                
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <h6><i class="bi bi-info-circle"></i> Status</h6>
+                        {% if todo.is_done %}
+                            <span class="badge bg-success fs-6">
+                                <i class="bi bi-check-circle"></i> Completed
+                            </span>
+                        {% else %}
+                            <span class="badge bg-warning fs-6">
+                                <i class="bi bi-clock"></i> Pending
+                            </span>
+                        {% endif %}
+                    </div>
+                    
+                    {% if todo.due_date %}
+                    <div class="col-md-6 mb-3">
+                        <h6><i class="bi bi-calendar-event"></i> Due Date</h6>
+                        <p class="mb-0">{{ todo.due_date|date:"l, F d, Y" }}</p>
+                        {% if is_overdue %}
+                            <small class="text-danger">
+                                <i class="bi bi-exclamation-circle"></i> This TODO is overdue!
+                            </small>
+                        {% elif todo.due_date == today %}
+                            <small class="text-warning">
+                                <i class="bi bi-clock"></i> Due today!
+                            </small>
+                        {% else %}
+                            <small class="text-muted">
+                                {{ todo.due_date|timeuntil }} remaining
+                            </small>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+                
+                {% if todo.completed_date %}
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <h6><i class="bi bi-check-square"></i> Completed On</h6>
+                        <p class="mb-0">{{ todo.completed_date|date:"l, F d, Y" }}</p>
+                    </div>
+                </div>
+                {% endif %}
+                
+                <hr>
+                
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <h6><i class="bi bi-clock-history"></i> Created</h6>
+                        <p class="mb-0">{{ todo.created_at|date:"F d, Y g:i A" }}</p>
+                        <small class="text-muted">{{ todo.created_at|timesince }} ago</small>
+                    </div>
+                    
+                    <div class="col-md-6 mb-3">
+                        <h6><i class="bi bi-arrow-clockwise"></i> Last Updated</h6>
+                        <p class="mb-0">{{ todo.updated_at|date:"F d, Y g:i A" }}</p>
+                        <small class="text-muted">{{ todo.updated_at|timesince }} ago</small>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card-footer">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <form method="post" action="{% url 'todo_toggle_done' todo.pk %}" style="display:inline;">
+                            {% csrf_token %}
+                            {% if todo.is_done %}
+                                <button type="submit" class="btn btn-warning">
+                                    <i class="bi bi-arrow-counterclockwise"></i> Mark as Pending
+                                </button>
+                            {% else %}
+                                <button type="submit" class="btn btn-success">
+                                    <i class="bi bi-check-circle"></i> Mark as Completed
+                                </button>
+                            {% endif %}
+                        </form>
+                    </div>
+                    <div>
+                        <a href="{% url 'todo_edit' todo.pk %}" class="btn btn-primary">
+                            <i class="bi bi-pencil"></i> Edit
+                        </a>
+                        <a href="{% url 'todo_delete' todo.pk %}" class="btn btn-danger">
+                            <i class="bi bi-trash"></i> Delete
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
